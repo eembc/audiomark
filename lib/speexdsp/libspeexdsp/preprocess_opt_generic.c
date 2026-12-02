@@ -56,7 +56,7 @@ static void vect_conv_from_int16(const spx_int16_t * pSrc, spx_word16_t * pDst, 
     int             i;
 
     for (i = 0; i < blockSize; i++)
-        pSrc[i] = pDst[i];
+        pDst[i] = pSrc[i];
 }
 #endif
 
