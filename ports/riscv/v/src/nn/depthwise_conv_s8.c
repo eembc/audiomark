@@ -81,7 +81,7 @@ rvv_requantize(vint32m4_t acc,
             __riscv_vreinterpret_v_i32m4_u32m4(rmask), 1, vl));
 
     vbool8_t neg_mask = __riscv_vmslt_vx_i32m4_b8(high, 0, vl);
-    thresh = __riscv_vadd_vx_i32m4_tum(neg_mask, thresh, thresh, 1, vl);
+    thresh = __riscv_vadd_vx_i32m4_tumu(neg_mask, thresh, thresh, 1, vl);
 
     vbool8_t round_up
         = __riscv_vmsgtu_vv_u32m4_b8(__riscv_vreinterpret_v_i32m4_u32m4(rem),
@@ -134,7 +134,7 @@ rvv_requantize_m2(vint32m2_t acc,
             __riscv_vreinterpret_v_i32m2_u32m2(rmask), 1, vl));
 
     vbool16_t neg_mask = __riscv_vmslt_vx_i32m2_b16(high, 0, vl);
-    thresh = __riscv_vadd_vx_i32m2_tum(neg_mask, thresh, thresh, 1, vl);
+    thresh = __riscv_vadd_vx_i32m2_tumu(neg_mask, thresh, thresh, 1, vl);
 
     vbool16_t round_up = __riscv_vmsgtu_vv_u32m2_b16(
         __riscv_vreinterpret_v_i32m2_u32m2(rem),
