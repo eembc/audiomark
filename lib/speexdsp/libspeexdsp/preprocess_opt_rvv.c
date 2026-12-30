@@ -428,11 +428,12 @@ __STATIC_FORCEINLINE vfloat32m2_t vec_hypergeom_gain_f32(vfloat32m2_t xx, size_t
     invSqrt = __riscv_vfrdiv_vf_f32m2(invSqrt, 1.0f, vl);
     vfloat32m2_t frac = __riscv_vfsub_vv_f32m2(intg, intgFloor, vl);
 
-    vuint32m2_t  offset0  = __riscv_vsll_vx_u32m2(ind0, 2, vl);
+    vuint32m2_t  ind0Clamped = __riscv_vminu_vx_u32m2(ind0, 19, vl);
+    vuint32m2_t  offset0  = __riscv_vsll_vx_u32m2(ind0Clamped, 2, vl);
     vfloat32m2_t tabItem0 = __riscv_vluxei32_v_f32m2(table, offset0, vl);
 
-    vuint32m2_t  ind1     = __riscv_vadd_vx_u32m2(ind0, 1, vl);
-    vuint32m2_t  offset1  = __riscv_vsll_vx_u32m2(ind1, 2, vl);
+    vuint32m2_t  ind1Clamped = __riscv_vadd_vx_u32m2(ind0Clamped, 1, vl);
+    vuint32m2_t  offset1  = __riscv_vsll_vx_u32m2(ind1Clamped, 2, vl);
     vfloat32m2_t tabItem1 = __riscv_vluxei32_v_f32m2(table, offset1, vl);
 
     vfloat32m2_t tabDiff  = __riscv_vfsub_vv_f32m2(tabItem1, tabItem0, vl);
@@ -440,8 +441,10 @@ __STATIC_FORCEINLINE vfloat32m2_t vec_hypergeom_gain_f32(vfloat32m2_t xx, size_t
 
     outsmall = __riscv_vfmul_vv_f32m2(outsmall, invSqrt, vl);
 
-    vbool16_t mask = __riscv_vmsgtu_vx_u32m2_b16(ind1, 19, vl);
+    vbool16_t mask = __riscv_vmsgtu_vx_u32m2_b16(ind0, 19, vl);
     outsmall = __riscv_vmerge_vvm_f32m2(outsmall, outbig, mask, vl);
+    vbool16_t maskNeg = __riscv_vmflt_vf_f32m2_b16(xx, 0.0f, vl);
+    outsmall = __riscv_vfmerge_vfm_f32m2(outsmall, 1.0f, maskNeg, vl);
 
     return outsmall;
 
