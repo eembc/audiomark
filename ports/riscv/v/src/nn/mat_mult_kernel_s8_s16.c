@@ -17,6 +17,16 @@
 #include "rvv_support_guard.h"
 #include "rvv_support_functions.h"
 
+static inline vint32m4_t
+rvv_divide_by_pot_i32m4(vint32m4_t x, vuint32m4_t right_shift, size_t vl)
+{
+    vbool8_t neg   = __riscv_vmslt_vx_i32m4_b8(x, 0, vl);
+    vbool8_t pos_r = __riscv_vmsgtu_vx_u32m4_b8(right_shift, 0, vl);
+    vbool8_t adj   = __riscv_vmand_mm_b8(neg, pos_r, vl);
+    x              = __riscv_vssub_vx_i32m4_mu(adj, x, x, 1, vl);
+    return __riscv_vssra_vv_i32m4(x, right_shift, __RISCV_VXRM_RNU, vl);
+}
+
 q7_t *
 nn_mat_mult_kernel_s8_s16(const q7_t          *input_a,
                           const q15_t         *input_b,
@@ -150,21 +160,15 @@ nn_mat_mult_kernel_s8_s16(const q7_t          *input_a,
         vint32m4_t vresult_6
             = __riscv_vsmul_vv_i32m4(vacc_6, vmult, __RISCV_VXRM_RNU, vl);
 
-        /* divide_by_power_of_two: round(result >> right_shift) */
-        vresult_0
-            = __riscv_vssra_vv_i32m4(vresult_0, vright_u, __RISCV_VXRM_RNU, vl);
-        vresult_1
-            = __riscv_vssra_vv_i32m4(vresult_1, vright_u, __RISCV_VXRM_RNU, vl);
-        vresult_2
-            = __riscv_vssra_vv_i32m4(vresult_2, vright_u, __RISCV_VXRM_RNU, vl);
-        vresult_3
-            = __riscv_vssra_vv_i32m4(vresult_3, vright_u, __RISCV_VXRM_RNU, vl);
-        vresult_4
-            = __riscv_vssra_vv_i32m4(vresult_4, vright_u, __RISCV_VXRM_RNU, vl);
-        vresult_5
-            = __riscv_vssra_vv_i32m4(vresult_5, vright_u, __RISCV_VXRM_RNU, vl);
-        vresult_6
-            = __riscv_vssra_vv_i32m4(vresult_6, vright_u, __RISCV_VXRM_RNU, vl);
+        /* divide_by_power_of_two: round half away from zero to match
+         * nn_divide_by_power_of_two */
+        vresult_0 = rvv_divide_by_pot_i32m4(vresult_0, vright_u, vl);
+        vresult_1 = rvv_divide_by_pot_i32m4(vresult_1, vright_u, vl);
+        vresult_2 = rvv_divide_by_pot_i32m4(vresult_2, vright_u, vl);
+        vresult_3 = rvv_divide_by_pot_i32m4(vresult_3, vright_u, vl);
+        vresult_4 = rvv_divide_by_pot_i32m4(vresult_4, vright_u, vl);
+        vresult_5 = rvv_divide_by_pot_i32m4(vresult_5, vright_u, vl);
+        vresult_6 = rvv_divide_by_pot_i32m4(vresult_6, vright_u, vl);
 
         /* Add output offset */
         vresult_0 = __riscv_vadd_vx_i32m4(vresult_0, out_offset, vl);
